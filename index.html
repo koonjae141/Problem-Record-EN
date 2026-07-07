@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚙ PROBLEM RECORD — Pixel Edition</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --panel: #14141c; --panel2: #1b1b26;
+    --border: #34344a; --ink: #e8e8f0; --dim: #8a8aa0;
+    --green: #00ff9c; --cyan: #00e5ff; --magenta: #ff2e88;
+    --yellow: #ffd400; --red: #ff3860; --amber: #ffa500; --indigo: #7c6bff;
+  }
+  * { font-family: 'Sarabun', sans-serif; }
+  body { background: var(--bg); color: var(--ink); }
+  .px-font { font-family: 'Press Start 2P', 'Sarabun', monospace; }
+  .vt { font-family: 'VT323', 'Sarabun', monospace; }
+
+  /* ===== CRT scanlines + vignette ===== */
+  .crt::before {
+    content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  }
+  .crt::after {
+    content: ""; position: fixed; inset: 0; z-index: 41; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%);
+  }
+
+  /* ===== Pixel panel & buttons ===== */
+  .pxl { background: var(--panel); border: 3px solid var(--border); box-shadow: 6px 6px 0 #000; }
+  .pxl-btn {
+    border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    transition: transform .06s steps(2), box-shadow .06s steps(2);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .pxl-btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #000; filter: brightness(1.12); }
+  .pxl-btn:active { transform: translate(3px,3px); box-shadow: 0 0 0 #000; }
+  .pxl-input {
+    background: #0d0d14; border: 2px solid var(--border); color: var(--ink);
+    padding: .55rem .75rem; width: 100%; outline: none; transition: border-color .15s;
+  }
+  .pxl-input:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,255,156,.2); }
+  .pxl-input::placeholder { color: #55556a; }
+  select.pxl-input option { background: #0d0d14; }
+  label { color: var(--dim); }
+  .nav-btn { background: var(--panel2); color: var(--dim); }
+  .nav-btn.active { background: var(--green); color: #000; animation: navPulse 1.2s steps(2) infinite; }
+  @keyframes navPulse { 50% { box-shadow: 4px 4px 0 #000, 0 0 14px rgba(0,255,156,.55); } }
+
+  /* ===== Title glitch ===== */
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; overflow: hidden;
+  }
+  .glitch::before { color: var(--magenta); clip-path: inset(20% 0 55% 0); animation: gl1 2.4s steps(3) infinite; }
+  .glitch::after { color: var(--cyan); clip-path: inset(60% 0 15% 0); animation: gl2 3.1s steps(3) infinite; }
+  @keyframes gl1 { 0%,92%,100% { transform: none; opacity: 0; } 94% { transform: translate(-3px,-1px); opacity: .9; } 97% { transform: translate(2px,1px); opacity: .9; } }
+  @keyframes gl2 { 0%,88%,100% { transform: none; opacity: 0; } 90% { transform: translate(3px,1px); opacity: .9; } 95% { transform: translate(-2px,-2px); opacity: .9; } }
+  .blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ===== Pixel robot sprite (box-shadow art) ===== */
+  .robot-wrap { width: 64px; height: 56px; position: relative; image-rendering: pixelated; }
+  .robot { width: 4px; height: 4px; position: absolute; top: 0; left: 8px; animation: hover 1.4s steps(2) infinite; }
+  @keyframes hover { 50% { transform: translateY(3px); } }
+  .robot::before { content: ""; position: absolute; width: 4px; height: 4px;
+    box-shadow:
+      /* antenna */ 20px 0 var(--yellow),
+      /* head */ 8px 4px var(--cyan),12px 4px var(--cyan),16px 4px var(--cyan),20px 4px var(--cyan),24px 4px var(--cyan),28px 4px var(--cyan),32px 4px var(--cyan),
+      8px 8px var(--cyan),12px 8px #fff,16px 8px #000,20px 8px var(--cyan),24px 8px #fff,28px 8px #000,32px 8px var(--cyan),
+      8px 12px var(--cyan),12px 12px var(--cyan),16px 12px var(--cyan),20px 12px var(--magenta),24px 12px var(--cyan),28px 12px var(--cyan),32px 12px var(--cyan),
+      /* body */ 4px 16px var(--green),8px 16px var(--panel2),12px 16px var(--green),16px 16px var(--green),20px 16px var(--green),24px 16px var(--green),28px 16px var(--green),32px 16px var(--panel2),36px 16px var(--green),
+      4px 20px var(--green),12px 20px var(--green),16px 20px var(--yellow),20px 20px var(--yellow),24px 20px var(--yellow),28px 20px var(--green),36px 20px var(--green),
+      4px 24px var(--green),12px 24px var(--green),16px 24px var(--green),20px 24px var(--green),24px 24px var(--green),28px 24px var(--green),36px 24px var(--green),
+      /* legs */ 12px 28px var(--cyan),28px 28px var(--cyan), 12px 32px var(--cyan),28px 32px var(--cyan);
+    animation: legs .5s steps(2) infinite;
+  }
+  @keyframes legs { 50% { transform: translateY(1px); } }
+
+  /* ===== Page transitions ===== */
+  .page-enter { animation: pageIn .28s steps(6) both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ===== Toast / Modal ===== */
+  .toast-anim { animation: toastIn .25s steps(4) both; border: 3px solid #000; box-shadow: 5px 5px 0 #000; }
+  @keyframes toastIn { from { transform: translateY(24px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-pop { animation: pop .22s steps(4) both; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ===== Bars / list rows ===== */
+  .bar { height: 14px; background: var(--green); border: 2px solid #000; box-shadow: 2px 2px 0 #000; transition: width .6s steps(12); }
+  .row-item { border-bottom: 2px dashed var(--border); transition: background .12s; }
+  .row-item:hover { background: #20202e; }
+  .chip { border: 2px solid #000; box-shadow: 2px 2px 0 #000; font-size: 10px; padding: 2px 7px; font-weight: 700; }
+  .chip-open { background: var(--red); color: #fff; }
+  .chip-closed { background: var(--green); color: #000; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: #0d0d14; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border: 3px solid #0d0d14; }
+
+  /* ===================================================== */
+  /* ===== A4 Print Form (ใบบันทึกข้อมูลการทดลอง) ===== */
+  /* ===================================================== */
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff !important; }
+    .crt::before, .crt::after { display: none !important; }
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      display: block !important;
+      position: absolute; left: 0; top: 0;
+      width: 210mm; height: 295mm;
+      padding: 7mm 9mm;
+      background: #fff;
+    }
+    @page { size: A4 portrait; margin: 0; }
+  }
+  .lf-form { font-size: 12.5px; color: #000; font-family: 'Sarabun', sans-serif; }
+  .lf-form * { font-family: 'Sarabun', sans-serif; }
+  .lf-outer { border: 2px solid #000; background: #fff; }
+  .lf-header { display: flex; border-bottom: 2px solid #000; }
+  .lf-logo { width: 34mm; border-right: 2px solid #000; text-align: center; padding: 2mm 1mm; font-size: 10px; line-height: 1.25; }
+  .lf-title { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; }
+  .lf-body { padding: 3mm 5mm; }
+  .lf-line { border-bottom: 1px dotted #000; min-height: 5.2mm; padding: 0 1mm; }
+  .lf-label { font-weight: 600; white-space: nowrap; }
+  .lf-photobox { border: 1.5px solid #000; height: 78mm; margin: 2mm 0 3mm 0; padding: 1.5mm; display: flex; flex-wrap: wrap; gap: 2mm; align-items: center; justify-content: center; overflow: hidden; }
+  .lf-photobox img { max-height: 36mm; max-width: 46%; object-fit: contain; border: 1px solid #999; }
+  .lf-photobox img.single { max-height: 72mm; max-width: 94%; }
+  .lf-sec { display: flex; gap: 2mm; margin-top: 2.5mm; }
+  .lf-sec .lf-fill { flex: 1; }
+  .lf-sign { border-top: 2px solid #000; display: flex; }
+  .lf-sign .c1 { width: 45%; border-right: 2px solid #000; padding: 1.5mm 3mm; }
+  .lf-sign .c2 { width: 55%; }
+  .lf-sign .row1 { display: flex; border-bottom: 1.5px solid #000; }
+  .lf-sign .half { width: 50%; padding: 1.5mm 2mm; text-align: center; }
+  .lf-sign .half + .half { border-left: 1.5px solid #000; }
+  .lf-sign .rec { padding: 1.5mm 2mm; text-align: center; }
+  .lf-signline { margin-top: 6mm; }
+</style>
+</head>
+<body class="crt min-h-screen">
+
+<!-- ===================== HEADER & NAV ===================== -->
+<header class="print:hidden" style="border-bottom:3px solid var(--border); background:linear-gradient(180deg,#101018,#0a0a0f)">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
+      <div class="robot-wrap"><div class="robot"></div></div>
+      <div>
+        <h1 class="px-font text-sm md:text-base" style="color:var(--green)">
+          <span class="glitch" data-text="PROBLEM RECORD">PROBLEM RECORD</span><span class="blink" style="color:var(--cyan)">_</span>
+        </h1>
+        <p class="vt text-lg" style="color:var(--dim)">DAILY PROBLEM &amp; ACTION TRACKING ▸ MECHANICAL ENG. DEPT.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btnSound" class="pxl-btn px-2 py-1 text-sm" style="background:var(--panel2);color:var(--yellow)" title="เปิด/ปิดเสียง">🔊</button>
+      <div id="connBadge" class="px-font text-[9px] px-3 py-2" style="background:var(--yellow);color:#000;border:3px solid #000;box-shadow:3px 3px 0 #000">BOOT...</div>
+    </div>
+  </div>
+  <nav class="max-w-6xl mx-auto px-4 pb-4 flex flex-wrap gap-2">
+    <button data-page="project" class="nav-btn pxl-btn px-font text-[9px] px-3 py-2">① PROJECT</button>
+    <button data-page="report" class="nav-btn pxl-btn px-font text-[9px] px-3 py-2">② REPORT</button>
+    <button data-page="action" class="nav-btn pxl-btn px-font text-[9px] px-3 py-2">③ ACTION</button>
+    <button data-page="conclusion" class="nav-btn pxl-btn px-font text-[9px] px-3 py-2">④ CONCLUDE</button>
+    <button data-page="log" class="nav-btn pxl-btn px-font text-[9px] px-3 py-2">⑤ LOG</button>
+  </nav>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-6 print:hidden">
+
+  <!-- ===================== PAGE 1: ADD PROJECT ===================== -->
+  <section id="page-project" class="page hidden">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="pxl p-6">
+        <h2 class="px-font text-[11px] mb-5" style="color:var(--cyan)">➕ ADD PROJECT ▸ ลงทะเบียนโปรเจกต์</h2>
+        <label class="block text-sm font-semibold mb-1">ชื่อโปรเจกต์ / เครื่องจักร (Project Name) <span style="color:var(--red)">*</span></label>
+        <input id="projName" type="text" placeholder="เช่น Robot Die Cast Line 3, Jig Check Model A" class="pxl-input mb-3">
+        <label class="block text-sm font-semibold mb-1">รายละเอียด / Line / Area (ถ้ามี)</label>
+        <input id="projDesc" type="text" placeholder="เช่น Die Cast Line 3, Welding Zone B" class="pxl-input mb-5">
+        <button id="btnAddProject" class="pxl-btn px-font text-[10px] w-full py-3" style="background:var(--cyan);color:#000">SAVE PROJECT</button>
+      </div>
+      <div class="pxl p-6">
+        <h2 class="px-font text-[11px] mb-5" style="color:var(--yellow)">📁 PROJECT LIST</h2>
+        <ul id="projList" class="text-sm"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PAGE 2: REPORT PROBLEM ===================== -->
+  <section id="page-report" class="page hidden">
+    <div class="pxl p-6 max-w-3xl mx-auto">
+      <h2 class="px-font text-[11px] mb-5" style="color:var(--green)">📝 REPORT PROBLEM ▸ กรอกปัญหา</h2>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1">วันที่บันทึก (Date) <span style="color:var(--red)">*</span></label>
+          <input id="rpDate" type="date" class="pxl-input">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">ผู้บันทึก (Incharge) <span style="color:var(--red)">*</span></label>
+          <input id="rpIncharge" type="text" placeholder="ชื่อผู้บันทึก" class="pxl-input">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">โปรเจกต์ / เครื่องจักร (Ref) <span style="color:var(--red)">*</span></label>
+          <select id="rpProject" class="pxl-input"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">ประเภทปัญหา (Type) <span style="color:var(--red)">*</span></label>
+          <select id="rpType" class="pxl-input">
+            <option value="เครื่องจักร / Mechanical">เครื่องจักร / Mechanical</option>
+            <option value="ชิ้นงาน / Part">ชิ้นงาน / Part</option>
+            <option value="ไฟฟ้า / Electrical">ไฟฟ้า / Electrical</option>
+            <option value="หุ่นยนต์ / Robot">หุ่นยนต์ / Robot</option>
+            <option value="Utility / โครงสร้าง">Utility / โครงสร้าง</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">ชื่อรุ่น (Model) — แสดงบนฟอร์ม A4</label>
+          <input id="rpModel" type="text" placeholder="เช่น Model A, LF-5000" class="pxl-input">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">หัวข้อปัญหา (Title) <span style="color:var(--red)">*</span></label>
+          <input id="rpTitle" type="text" placeholder="เช่น Robot จับชิ้นงานหลุดที่สถานี 2" class="pxl-input">
+        </div>
+      </div>
+      <label class="block text-sm font-semibold mb-1">รายละเอียดปัญหา (Problem Detail) <span style="color:var(--red)">*</span></label>
+      <textarea id="rpDetail" rows="4" placeholder="อาการ, ตำแหน่ง, ความถี่, ผลกระทบต่อการผลิต ฯลฯ" class="pxl-input mb-4"></textarea>
+      <label class="block text-sm font-semibold mb-1">รูปภาพหลักฐาน (สูงสุด 4 รูป — ย่ออัตโนมัติ)</label>
+      <input id="rpImages" type="file" accept="image/*" multiple class="pxl-input mb-2">
+      <div id="rpPreview" class="flex flex-wrap gap-2 mb-5"></div>
+      <button id="btnSaveProblem" class="pxl-btn px-font text-[10px] w-full py-3" style="background:var(--green);color:#000">SAVE PROBLEM ▸ บันทึกปัญหา</button>
+    </div>
+  </section>
+
+  <!-- ===================== PAGE 3: ACTION TRACKING ===================== -->
+  <section id="page-action" class="page hidden">
+    <div class="pxl p-6 max-w-3xl mx-auto">
+      <h2 class="px-font text-[11px] mb-5" style="color:var(--amber)">🔧 ACTION TRACKING ▸ การทดลองแก้ไข</h2>
+      <label class="block text-sm font-semibold mb-1">เลือกปัญหาที่ยังไม่จบ (Open Problems)</label>
+      <select id="acProblem" class="pxl-input mb-4"></select>
+      <div id="acHistory" class="mb-4"></div>
+      <div style="border-top:2px dashed var(--border)" class="pt-4">
+        <div class="grid md:grid-cols-2 gap-4 mb-3">
+          <div>
+            <label class="block text-sm font-semibold mb-1">วันที่ทำ Action</label>
+            <input id="acDate" type="date" class="pxl-input">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">ผู้ดำเนินการ</label>
+            <input id="acBy" type="text" placeholder="ชื่อผู้ทำ Action" class="pxl-input">
+          </div>
+        </div>
+        <label class="block text-sm font-semibold mb-1">วิธีการทดลอง / Action ที่ทำ <span style="color:var(--red)">*</span></label>
+        <textarea id="acDetail" rows="3" placeholder="เช่น ปรับแรงดัน Gripper จาก 4 → 5 bar แล้วทดลองจับ 50 ชิ้น" class="pxl-input mb-3"></textarea>
+        <label class="block text-sm font-semibold mb-1">ผลหลังทำ Action (Result) <span style="color:var(--red)">*</span></label>
+        <textarea id="acResult" rows="3" placeholder="เช่น ชิ้นงานไม่หลุด 48/50 ชิ้น ยังพบหลุด 2 ชิ้นที่มุมเอียง" class="pxl-input mb-3"></textarea>
+        <label class="block text-sm font-semibold mb-1">รูปภาพประกอบ Action (ถ้ามี)</label>
+        <input id="acImages" type="file" accept="image/*" multiple class="pxl-input mb-2">
+        <div id="acPreview" class="flex flex-wrap gap-2 mb-5"></div>
+        <button id="btnSaveAction" class="pxl-btn px-font text-[10px] w-full py-3" style="background:var(--amber);color:#000">SAVE ACTION ▸ บันทึก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PAGE 4: CONCLUSION ===================== -->
+  <section id="page-conclusion" class="page hidden">
+    <div class="pxl p-6 max-w-3xl mx-auto">
+      <h2 class="px-font text-[11px] mb-5" style="color:var(--indigo)">✅ CONCLUSION ▸ สรุปผลของปัญหา</h2>
+      <label class="block text-sm font-semibold mb-1">เลือกปัญหา</label>
+      <select id="ccProblem" class="pxl-input mb-4"></select>
+      <label class="block text-sm font-semibold mb-1">สาเหตุที่แท้จริง (Root Cause) <span style="color:var(--red)">*</span></label>
+      <textarea id="ccRoot" rows="3" class="pxl-input mb-3" placeholder="สาเหตุรากของปัญหาจากการวิเคราะห์/ทดลอง"></textarea>
+      <label class="block text-sm font-semibold mb-1">แนวทางแก้ไขเบื้องต้น (Interim Countermeasure)</label>
+      <textarea id="ccInterim" rows="2" class="pxl-input mb-3" placeholder="มาตรการชั่วคราวเพื่อให้ผลิตต่อได้"></textarea>
+      <label class="block text-sm font-semibold mb-1">แนวทางแก้ไขถาวร (Permanent Preventive Action)</label>
+      <textarea id="ccPerm" rows="2" class="pxl-input mb-3" placeholder="มาตรการถาวรป้องกันการเกิดซ้ำ"></textarea>
+      <div class="grid md:grid-cols-2 gap-4 mb-3">
+        <div>
+          <label class="block text-sm font-semibold mb-1">ค่าใช้จ่าย (Cost, บาท)</label>
+          <input id="ccCost" type="number" min="0" step="0.01" class="pxl-input" placeholder="0.00">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">รายละเอียดค่าใช้จ่าย</label>
+          <input id="ccCostDetail" type="text" class="pxl-input" placeholder="เช่น ค่าอะไหล่ Gripper 3,500 + ค่าจ้างทำ Part 2,000">
+        </div>
+      </div>
+      <label class="flex items-center gap-2 mb-5 text-sm font-semibold" style="color:var(--ink)">
+        <input id="ccClosed" type="checkbox" class="w-4 h-4"> ปิดปัญหานี้ (Mark as Closed)
+      </label>
+      <button id="btnSaveConclusion" class="pxl-btn px-font text-[10px] w-full py-3" style="background:var(--indigo);color:#fff">SAVE CONCLUSION ▸ บันทึกสรุปผล</button>
+    </div>
+  </section>
+
+  <!-- ===================== PAGE 5: LOG & DASHBOARD ===================== -->
+  <section id="page-log" class="page hidden">
+    <div class="pxl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 class="px-font text-[11px]" style="color:var(--magenta)">📊 LOG &amp; DASHBOARD</h2>
+        <button id="btnExportCsv" class="pxl-btn px-font text-[9px] px-3 py-2" style="background:var(--panel2);color:var(--cyan)">⬇ EXPORT CSV</button>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mb-5" id="logStats"></div>
+      <div class="pxl p-4 mb-5" style="background:var(--panel2)">
+        <p class="px-font text-[9px] mb-3" style="color:var(--dim)">BY TYPE ▸ จำนวนปัญหาแยกตามประเภท</p>
+        <div id="typeChart" class="space-y-2"></div>
+      </div>
+
+      <div class="pxl p-4 mb-5" style="background:var(--panel2)">
+        <p class="px-font text-[9px] mb-3" style="color:var(--yellow)">🏆 KPI BY PROJECT ▸ วัดผลรายโปรเจกต์ (พบปัญหา / แก้ไขสำเร็จ)</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm" id="kpiTable"></table>
+        </div>
+        <p class="text-xs mt-3" style="color:var(--dim)">
+          เกรด: <span class="chip" style="background:var(--green);color:#000">S ≥90%</span>
+          <span class="chip" style="background:var(--cyan);color:#000">A ≥75%</span>
+          <span class="chip" style="background:var(--yellow);color:#000">B ≥50%</span>
+          <span class="chip" style="background:var(--amber);color:#000">C ≥25%</span>
+          <span class="chip" style="background:var(--red);color:#fff">D &lt;25%</span>
+          — คิดจาก % ปัญหาที่ปิดแล้ว • เวลาปิดเฉลี่ยนับจากวันพบปัญหาถึงวันสรุปผล
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-3 mb-4">
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold mb-1">ค้นหา (Search)</label>
+          <input id="logSearch" type="text" placeholder="พิมพ์คำค้น: หัวข้อ, รายละเอียด, ผู้บันทึก..." class="pxl-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">โปรเจกต์</label>
+          <select id="logProject" class="pxl-input"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">สถานะ (Filter เสร็จ/ไม่เสร็จ)</label>
+          <div class="flex gap-1">
+            <button data-stf="" class="stf pxl-btn px-font text-[8px] flex-1 py-2" style="background:var(--panel2);color:var(--ink)">ALL <span class="stf-n"></span></button>
+            <button data-stf="open" class="stf pxl-btn px-font text-[8px] flex-1 py-2" style="background:var(--panel2);color:var(--red)">OPEN <span class="stf-n"></span></button>
+            <button data-stf="closed" class="stf pxl-btn px-font text-[8px] flex-1 py-2" style="background:var(--panel2);color:var(--green)">DONE <span class="stf-n"></span></button>
+          </div>
+        </div>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== PROJECT VIEW MODAL ===================== -->
+<div id="projectModal" class="fixed inset-0 hidden items-center justify-center z-50 p-4 print:hidden" style="background:rgba(0,0,0,.75)">
+  <div class="pxl modal-pop max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-start mb-4">
+      <h3 id="projModalTitle" class="px-font text-[11px]" style="color:var(--cyan)">▸ PROJECT</h3>
+      <button id="btnCloseProjModalX" class="pxl-btn px-2" style="background:var(--red);color:#fff">✕</button>
+    </div>
+    <div id="projModalBody"></div>
+    <div class="flex gap-3 mt-6 pt-4" style="border-top:2px dashed var(--border)">
+      <button id="btnCloseProjModal" class="pxl-btn px-font text-[9px] flex-1 py-3" style="background:var(--panel2);color:var(--ink)">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div id="detailModal" class="fixed inset-0 hidden items-center justify-center z-50 p-4 print:hidden" style="background:rgba(0,0,0,.75)">
+  <div class="pxl modal-pop max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-start mb-4">
+      <h3 class="px-font text-[11px]" style="color:var(--green)">▸ PROBLEM DETAIL</h3>
+      <button id="btnCloseModalX" class="pxl-btn px-2" style="background:var(--red);color:#fff">✕</button>
+    </div>
+    <div id="detailBody"></div>
+    <div class="flex flex-wrap gap-3 mt-6 pt-4" style="border-top:2px dashed var(--border)">
+      <button id="btnModalGoAction" class="pxl-btn px-font text-[9px] px-4 py-3" style="background:var(--amber);color:#000">⚡ กรอก ACTION</button>
+      <button id="btnModalGoConc" class="pxl-btn px-font text-[9px] px-4 py-3" style="background:var(--indigo);color:#fff">✓ สรุปผล</button>
+      <button id="btnDownloadForm" class="pxl-btn px-font text-[9px] flex-1 py-3" style="background:var(--red);color:#fff">🖨 DOWNLOAD FORM (A4)</button>
+      <button id="btnDeleteProblem" class="pxl-btn px-font text-[9px] px-4 py-3" style="background:var(--panel2);color:var(--red)">🗑 DELETE</button>
+      <button id="btnCloseModal" class="pxl-btn px-font text-[9px] px-4 py-3" style="background:var(--panel2);color:var(--ink)">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== A4 PRINT FORM ===================== -->
+<div id="printArea" class="lf-form"></div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-5 right-5 hidden z-50"></div>
+
+<script>
+/* =====================================================================
+   FIREBASE CONFIG — ⚠️ วางค่า config ของคุณตรงนี้ ⚠️
+   (Firebase Console > Project settings > Your apps > SDK setup)
+   ยังไม่ใส่ก็ใช้งานได้ใน Demo Mode (เก็บข้อมูลในเครื่องผ่าน localStorage)
+   ===================================================================== */
+const firebaseConfig = {
+    apiKey: "AIzaSyBACAcZLYtPH7OX0j4EzNuciQAx_79I38g",
+  authDomain: "report-problem-bb8de.firebaseapp.com",
+  databaseURL: "https://report-problem-bb8de-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "report-problem-bb8de",
+  storageBucket: "report-problem-bb8de.firebasestorage.app",
+  messagingSenderId: "176785837547",
+  appId: "1:176785837547:web:516a251beae7b16f5c5dae"
+
+};
+/* ===================================================================== */
+
+/* ---------- State ---------- */
+let db = null, fb = null, demoMode = true, lastCcId = null, currentDetail = null, soundOn = true;
+let projects = [];
+let problems = [];
+const TYPES = ["เครื่องจักร / Mechanical", "ชิ้นงาน / Part", "ไฟฟ้า / Electrical", "หุ่นยนต์ / Robot", "Utility / โครงสร้าง"];
+const $ = id => document.getElementById(id);
+
+/* ---------- 8-bit Sound FX (WebAudio) ---------- */
+let audioCtx = null;
+function beep(freq = 660, dur = 0.06, type = "square", vol = 0.05) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function sfxClick() { beep(500, .05); }
+function sfxOk() { beep(660, .07); setTimeout(() => beep(990, .1), 80); }
+function sfxErr() { beep(180, .15, "sawtooth", .06); }
+
+/* ---------- Helpers ---------- */
+function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function thDate(d) { if (!d) return ""; const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; }
+function today() { return new Date().toISOString().slice(0, 10); }
+function toast(msg, ok = true) {
+  if (ok) sfxOk(); else sfxErr();
+  const t = $("toast");
+  t.innerHTML = `<div class="toast-anim px-font text-[9px] px-4 py-3" style="background:${ok ? "var(--green)" : "var(--red)"};color:${ok ? "#000" : "#fff"}">${esc(msg)}</div>`;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3000);
+}
+function statusChip(st) {
+  return st === "closed"
+    ? `<span class="chip chip-closed">CLOSED ✓</span>`
+    : `<span class="chip chip-open">OPEN !</span>`;
+}
+function setBadge(text, bg, color) {
+  const b = $("connBadge");
+  b.textContent = text;
+  b.style.background = bg; b.style.color = color;
+}
+function animateNum(el, target, dur = 500) {
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(target * t).toLocaleString();
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Demo Mode: localStorage ---------- */
+const LS_KEY = "problemRecordDemo_v1";
+function demoLoad() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+    projects = d.projects || [];
+    problems = d.problems || [];
+  } catch (e) { projects = []; problems = []; }
+}
+function demoSave() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ projects, problems })); }
+  catch (e) { toast("พื้นที่เก็บข้อมูลเต็ม — ลดจำนวน/ขนาดรูป", false); }
+}
+
+/* ---------- Data layer ---------- */
+async function dbAddProject(p) {
+  if (demoMode) { projects.unshift({ id: "p" + Date.now(), ...p }); demoSave(); refreshAll(); return; }
+  await fb.addDoc(fb.collection(db, "projects"), { ...p, createdAt: fb.serverTimestamp() });
+}
+async function dbDeleteProject(id) {
+  if (demoMode) { projects = projects.filter(x => x.id !== id); demoSave(); refreshAll(); return; }
+  await fb.deleteDoc(fb.doc(db, "projects", id));
+}
+async function dbAddProblem(p) {
+  if (demoMode) { problems.unshift({ id: "b" + Date.now(), ...p }); demoSave(); refreshAll(); return; }
+  await fb.addDoc(fb.collection(db, "problems"), { ...p, createdAt: fb.serverTimestamp() });
+}
+async function dbUpdateProblem(id, data) {
+  if (demoMode) {
+    const i = problems.findIndex(x => x.id === id);
+    if (i >= 0) problems[i] = { ...problems[i], ...data };
+    demoSave(); refreshAll(); return;
+  }
+  await fb.updateDoc(fb.doc(db, "problems", id), data);
+}
+async function dbDeleteProblem(id) {
+  if (demoMode) { problems = problems.filter(x => x.id !== id); demoSave(); refreshAll(); return; }
+  await fb.deleteDoc(fb.doc(db, "problems", id));
+}
+
+/* ---------- Firebase init (dynamic import — UI ไม่พังถ้าโหลดไม่ได้) ---------- */
+async function initFirebase() {
+  if (firebaseConfig.apiKey.startsWith("PASTE")) {
+    setBadge("DEMO MODE", "var(--yellow)", "#000");
+    return;
+  }
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const app = appMod.initializeApp(firebaseConfig);
+    db = fsMod.getFirestore(app);
+    fb = fsMod;
+    demoMode = false;
+    setBadge("ONLINE ●", "var(--green)", "#000");
+    fb.onSnapshot(fb.query(fb.collection(db, "projects"), fb.orderBy("createdAt", "desc")), snap => {
+      projects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      refreshAll();
+    }, err => { console.error(err); setBadge("ERROR: " + err.code, "var(--red)", "#fff"); });
+    fb.onSnapshot(fb.query(fb.collection(db, "problems"), fb.orderBy("createdAt", "desc")), snap => {
+      problems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      refreshAll();
+    }, err => console.error(err));
+  } catch (e) {
+    console.error("Firebase load failed → Demo Mode", e);
+    demoMode = true;
+    setBadge("DEMO (OFFLINE)", "var(--yellow)", "#000");
+  }
+}
+
+/* ---------- Image helper: resize → base64 JPEG ---------- */
+function fileToBase64Resized(file, maxDim = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("อ่านรูปไม่ได้")); };
+    img.src = url;
+  });
+}
+async function collectImages(inputId) {
+  const files = [...$(inputId).files].slice(0, 4);
+  const out = [];
+  for (const f of files) out.push(await fileToBase64Resized(f));
+  return out;
+}
+function bindPreview(inputId, previewId) {
+  $(inputId).addEventListener("change", async () => {
+    try {
+      const imgs = await collectImages(inputId);
+      $(previewId).innerHTML = imgs.map(s => `<img src="${s}" class="h-20" style="border:2px solid var(--border)">`).join("");
+      if (imgs.length) beep(880, .05);
+    } catch (e) { toast(e.message, false); }
+  });
+}
+
+/* ---------- Navigation ---------- */
+function showPage(name) {
+  sfxClick();
+  document.querySelectorAll(".page").forEach(p => { p.classList.add("hidden"); p.classList.remove("page-enter"); });
+  const pg = $("page-" + name);
+  pg.classList.remove("hidden");
+  void pg.offsetWidth; // restart animation
+  pg.classList.add("page-enter");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+}
+
+/* ---------- Render ---------- */
+function setOptions(id, html, keepValue) {
+  const el = $(id);
+  const prev = keepValue ? el.value : "";
+  el.innerHTML = html;
+  if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+}
+function refreshAll() {
+  renderProjects();
+  fillProjectDropdowns();
+  fillProblemDropdowns();
+  renderStats();
+  renderKpi();
+  renderLogList();
+}
+function renderProjects() {
+  $("projList").innerHTML = projects.length
+    ? projects.map(p => {
+        const list = problems.filter(x => x.projectId === p.id);
+        const open = list.filter(x => x.status !== "closed").length;
+        const closed = list.length - open;
+        return `
+      <li class="row-item py-2 flex justify-between items-center gap-2">
+        <button data-viewproj="${p.id}" class="text-left flex-1" title="กดดูปัญหาทั้งหมดของโปรเจกต์นี้">
+          <span class="font-semibold" style="color:var(--cyan)">▸ ${esc(p.name)}</span>
+          <span class="block text-xs" style="color:var(--dim)">${esc(p.desc || "")}</span>
+          <span class="block text-xs mt-0.5">
+            <span style="color:var(--red)">● OPEN ${open}</span> &nbsp;
+            <span style="color:var(--green)">● CLOSED ${closed}</span> &nbsp;
+            <span style="color:var(--dim)">รวม ${list.length}</span>
+          </span>
+        </button>
+        <button data-delproj="${p.id}" class="pxl-btn text-xs px-2 py-1" style="background:var(--panel2);color:var(--red)">🗑</button>
+      </li>`;
+      }).join("")
+    : `<li class="py-2" style="color:var(--dim)">ยังไม่มีโปรเจกต์ — เพิ่มที่ฟอร์มด้านซ้าย</li>`;
+}
+
+/* ---------- Project View: ปัญหาทั้งหมดของโปรเจกต์ แยก Open/Closed ---------- */
+function problemRow(p) {
+  return `
+    <button data-detail="${p.id}" class="row-item w-full text-left py-2 px-2 flex justify-between items-center gap-2">
+      <span>
+        <span class="font-semibold text-sm" style="color:var(--green)">▸ ${esc(p.title)}</span>
+        <span class="text-xs block" style="color:var(--dim)">${esc(p.type)} • ${thDate(p.date)} • ${esc(p.incharge)} • Action ${(p.actions || []).length} ครั้ง</span>
+      </span>
+      ${statusChip(p.status)}
+    </button>`;
+}
+function openProjectView(id) {
+  sfxClick();
+  const pj = projects.find(x => x.id === id);
+  if (!pj) return;
+  const list = problems.filter(x => x.projectId === id);
+  const openList = list.filter(x => x.status !== "closed");
+  const closedList = list.filter(x => x.status === "closed");
+  const rate = list.length ? Math.round((closedList.length / list.length) * 100) : 0;
+  $("projModalTitle").textContent = "▸ " + pj.name;
+  $("projModalBody").innerHTML = `
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div class="pxl p-3 text-center" style="border-color:var(--red)"><p class="px-font text-xl" style="color:var(--red)">${openList.length}</p><p class="px-font text-[7px] mt-1" style="color:var(--dim)">OPEN</p></div>
+      <div class="pxl p-3 text-center" style="border-color:var(--green)"><p class="px-font text-xl" style="color:var(--green)">${closedList.length}</p><p class="px-font text-[7px] mt-1" style="color:var(--dim)">CLOSED</p></div>
+      <div class="pxl p-3 text-center" style="border-color:var(--cyan)"><p class="px-font text-xl" style="color:var(--cyan)">${rate}%</p><p class="px-font text-[7px] mt-1" style="color:var(--dim)">สำเร็จ</p></div>
+    </div>
+    ${list.length ? `
+      <p class="px-font text-[9px] mb-1" style="color:var(--red)">🔴 OPEN ▸ ยังไม่จบ (${openList.length})</p>
+      <div class="mb-4">${openList.map(problemRow).join("") || `<p class="text-xs py-2" style="color:var(--dim)">— ไม่มี —</p>`}</div>
+      <p class="px-font text-[9px] mb-1" style="color:var(--green)">🟢 CLOSED ▸ ปิดแล้ว (${closedList.length})</p>
+      <div>${closedList.map(problemRow).join("") || `<p class="text-xs py-2" style="color:var(--dim)">— ไม่มี —</p>`}</div>`
+    : `<p class="py-6 text-center px-font text-[9px]" style="color:var(--dim)">NO PROBLEMS — ยังไม่มีปัญหาในโปรเจกต์นี้</p>`}
+    <p class="text-xs mt-3" style="color:var(--dim)">💡 กดที่รายการเพื่อดูรายละเอียด / กรอก Action / สรุปผล / พิมพ์ฟอร์ม A4</p>`;
+  const m = $("projectModal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+function closeProjectModal() {
+  const m = $("projectModal");
+  m.classList.add("hidden"); m.classList.remove("flex");
+}
+function fillProjectDropdowns() {
+  const opts = projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  setOptions("rpProject", opts || `<option value="">— ยังไม่มีโปรเจกต์ (ไปเมนู ① ก่อน) —</option>`, true);
+  setOptions("logProject", `<option value="">— ทุกโปรเจกต์ —</option>` + opts, true);
+}
+function fillProblemDropdowns() {
+  const open = problems.filter(p => p.status !== "closed");
+  setOptions("acProblem", open.length
+    ? open.map(p => `<option value="${p.id}">[${thDate(p.date)}] ${esc(p.projectName)} — ${esc(p.title)}</option>`).join("")
+    : `<option value="">— ไม่มีปัญหาที่ยังไม่จบ —</option>`, true);
+  setOptions("ccProblem", problems.length
+    ? problems.map(p => `<option value="${p.id}">[${thDate(p.date)}] ${esc(p.projectName)} — ${esc(p.title)} ${p.status === "closed" ? "(ปิดแล้ว)" : ""}</option>`).join("")
+    : `<option value="">— ยังไม่มีปัญหา —</option>`, true);
+  renderActionHistory();
+  if ($("ccProblem").value !== lastCcId) { lastCcId = $("ccProblem").value; loadConclusion(); }
+}
+
+/* ---------- Page 1 ---------- */
+async function addProject() {
+  const name = $("projName").value.trim();
+  if (!name) return toast("กรุณากรอกชื่อโปรเจกต์", false);
+  try {
+    await dbAddProject({ name, desc: $("projDesc").value.trim() });
+    $("projName").value = ""; $("projDesc").value = "";
+    toast("SAVED ✓ บันทึกโปรเจกต์แล้ว");
+  } catch (e) { toast("บันทึกไม่สำเร็จ: " + e.message, false); }
+}
+async function deleteProject(id) {
+  const used = problems.some(p => p.projectId === id);
+  if (used) return toast("ลบไม่ได้ — มีปัญหาอ้างอิงโปรเจกต์นี้อยู่", false);
+  if (!confirm("ยืนยันลบโปรเจกต์นี้?")) return;
+  try { await dbDeleteProject(id); toast("ลบโปรเจกต์แล้ว"); }
+  catch (e) { toast("ลบไม่สำเร็จ: " + e.message, false); }
+}
+
+/* ---------- Page 2 ---------- */
+async function saveProblem() {
+  const date = $("rpDate").value, incharge = $("rpIncharge").value.trim(),
+        projectId = $("rpProject").value, title = $("rpTitle").value.trim(),
+        detail = $("rpDetail").value.trim();
+  if (!date || !incharge || !projectId || !title || !detail)
+    return toast("กรุณากรอกข้อมูลให้ครบทุกช่องที่มี *", false);
+  try {
+    const projectName = projects.find(p => p.id === projectId)?.name || "";
+    const images = await collectImages("rpImages");
+    await dbAddProblem({
+      date, incharge, projectId, projectName,
+      model: $("rpModel").value.trim(),
+      type: $("rpType").value, title, detail, images,
+      actions: [], conclusion: null, status: "open"
+    });
+    ["rpIncharge", "rpModel", "rpTitle", "rpDetail"].forEach(id => $(id).value = "");
+    $("rpImages").value = ""; $("rpPreview").innerHTML = "";
+    toast("SAVED ✓ บันทึกปัญหาแล้ว");
+  } catch (e) { toast("บันทึกไม่สำเร็จ: " + e.message, false); }
+}
+
+/* ---------- Page 3 ---------- */
+function renderActionHistory() {
+  const p = problems.find(x => x.id === $("acProblem").value);
+  const box = $("acHistory");
+  if (!p) { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <div class="p-3 text-sm" style="background:var(--panel2);border:2px solid var(--border)">
+      <p class="font-bold" style="color:var(--green)">${esc(p.title)} <span class="font-normal" style="color:var(--dim)">(${esc(p.type)})</span></p>
+      <p style="color:var(--dim)" class="whitespace-pre-wrap">${esc(p.detail)}</p>
+      ${(p.actions || []).length ? `<p class="font-semibold mt-2" style="color:var(--amber)">ประวัติ Action (${p.actions.length} ครั้ง):</p>` +
+        p.actions.map((a, i) => `
+          <div class="mt-1 pl-3" style="border-left:4px solid var(--amber)">
+            <p class="font-semibold">#${i + 1} — ${thDate(a.date)} โดย ${esc(a.by || "-")}</p>
+            <p>🔧 ${esc(a.detail)}</p>
+            <p style="color:var(--cyan)">📈 ผล: ${esc(a.result)}</p>
+          </div>`).join("") : `<p class="mt-2" style="color:var(--dim)">ยังไม่มี Action</p>`}
+    </div>`;
+}
+async function saveAction() {
+  const id = $("acProblem").value;
+  const p = problems.find(x => x.id === id);
+  if (!p) return toast("กรุณาเลือกปัญหา", false);
+  const detail = $("acDetail").value.trim(), result = $("acResult").value.trim();
+  if (!detail || !result) return toast("กรุณากรอก Action และผลลัพธ์", false);
+  try {
+    const images = await collectImages("acImages");
+    const actions = [...(p.actions || []), { date: $("acDate").value, by: $("acBy").value.trim(), detail, result, images }];
+    await dbUpdateProblem(id, { actions });
+    $("acDetail").value = ""; $("acResult").value = ""; $("acImages").value = ""; $("acPreview").innerHTML = "";
+    toast("SAVED ✓ บันทึก Action แล้ว");
+  } catch (e) { toast("บันทึกไม่สำเร็จ: " + e.message, false); }
+}
+
+/* ---------- Page 4 ---------- */
+function loadConclusion() {
+  const p = problems.find(x => x.id === $("ccProblem").value);
+  const c = p?.conclusion || {};
+  $("ccRoot").value = c.rootCause || "";
+  $("ccInterim").value = c.interim || "";
+  $("ccPerm").value = c.permanent || "";
+  $("ccCost").value = c.cost ?? "";
+  $("ccCostDetail").value = c.costDetail || "";
+  $("ccClosed").checked = p?.status === "closed";
+}
+async function saveConclusion() {
+  const id = $("ccProblem").value;
+  if (!problems.find(x => x.id === id)) return toast("กรุณาเลือกปัญหา", false);
+  const rootCause = $("ccRoot").value.trim();
+  if (!rootCause) return toast("กรุณากรอก Root Cause", false);
+  try {
+    await dbUpdateProblem(id, {
+      conclusion: {
+        rootCause,
+        interim: $("ccInterim").value.trim(),
+        permanent: $("ccPerm").value.trim(),
+        cost: parseFloat($("ccCost").value) || 0,
+        costDetail: $("ccCostDetail").value.trim(),
+        concludedAt: today()
+      },
+      status: $("ccClosed").checked ? "closed" : "open"
+    });
+    toast("SAVED ✓ บันทึกสรุปผลแล้ว");
+  } catch (e) { toast("บันทึกไม่สำเร็จ: " + e.message, false); }
+}
+
+/* ---------- Page 5 ---------- */
+function renderStats() {
+  const open = problems.filter(p => p.status !== "closed").length;
+  const closed = problems.length - open;
+  const cost = problems.reduce((s, p) => s + (p.conclusion?.cost || 0), 0);
+  $("logStats").innerHTML = `
+    <div class="pxl p-4 text-center" style="border-color:var(--red)"><p class="px-font text-2xl stat-num" style="color:var(--red)">0</p><p class="px-font text-[8px] mt-2" style="color:var(--dim)">OPEN ▸ ยังไม่จบ</p></div>
+    <div class="pxl p-4 text-center" style="border-color:var(--green)"><p class="px-font text-2xl stat-num" style="color:var(--green)">0</p><p class="px-font text-[8px] mt-2" style="color:var(--dim)">CLOSED ▸ ปิดแล้ว</p></div>
+    <div class="pxl p-4 text-center" style="border-color:var(--cyan)"><p class="px-font text-2xl stat-num" style="color:var(--cyan)">0</p><p class="px-font text-[8px] mt-2" style="color:var(--dim)">COST ▸ บาท</p></div>`;
+  const nums = document.querySelectorAll("#logStats .stat-num");
+  animateNum(nums[0], open); animateNum(nums[1], closed); animateNum(nums[2], cost);
+
+  const max = Math.max(1, ...TYPES.map(t => problems.filter(p => p.type === t).length));
+  $("typeChart").innerHTML = TYPES.map((t, i) => {
+    const n = problems.filter(p => p.type === t).length;
+    const colors = ["var(--green)", "var(--cyan)", "var(--yellow)", "var(--magenta)", "var(--indigo)"];
+    return `
+      <div class="flex items-center gap-2 text-xs">
+        <span class="w-40 truncate" style="color:var(--dim)">${esc(t)}</span>
+        <div class="flex-1"><div class="bar" style="width:${(n / max) * 100}%;background:${colors[i]}"></div></div>
+        <span class="vt text-lg w-8 text-right" style="color:${colors[i]}">${n}</span>
+      </div>`;
+  }).join("");
+}
+/* ---------- KPI รายโปรเจกต์ ---------- */
+function daysBetween(d1, d2) {
+  if (!d1 || !d2) return null;
+  const ms = new Date(d2) - new Date(d1);
+  return Math.max(0, Math.round(ms / 86400000));
+}
+function gradeOf(rate) {
+  if (rate >= 90) return { g: "S", bg: "var(--green)", fg: "#000" };
+  if (rate >= 75) return { g: "A", bg: "var(--cyan)", fg: "#000" };
+  if (rate >= 50) return { g: "B", bg: "var(--yellow)", fg: "#000" };
+  if (rate >= 25) return { g: "C", bg: "var(--amber)", fg: "#000" };
+  return { g: "D", bg: "var(--red)", fg: "#fff" };
+}
+function renderKpi() {
+  const tbl = $("kpiTable");
+  const rows = projects.map(pj => {
+    const list = problems.filter(p => p.projectId === pj.id);
+    const total = list.length;
+    const closed = list.filter(p => p.status === "closed").length;
+    const open = total - closed;
+    const rate = total ? Math.round((closed / total) * 100) : 0;
+    const closeDays = list
+      .filter(p => p.status === "closed" && p.conclusion?.concludedAt)
+      .map(p => daysBetween(p.date, p.conclusion.concludedAt))
+      .filter(d => d !== null);
+    const avgDays = closeDays.length ? (closeDays.reduce((a, b) => a + b, 0) / closeDays.length) : null;
+    const cost = list.reduce((s, p) => s + (p.conclusion?.cost || 0), 0);
+    const actions = list.reduce((s, p) => s + (p.actions || []).length, 0);
+    return { name: pj.name, total, closed, open, rate, avgDays, cost, actions };
+  }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
+
+  if (!rows.length) {
+    tbl.innerHTML = `<tr><td class="py-4 text-center px-font text-[9px]" style="color:var(--dim)">NO DATA — ยังไม่มีปัญหาที่บันทึกในโปรเจกต์ใด</td></tr>`;
+    return;
+  }
+  const th = t => `<th class="px-font text-[8px] py-2 px-2 text-left whitespace-nowrap" style="color:var(--dim);border-bottom:2px solid var(--border)">${t}</th>`;
+  tbl.innerHTML = `
+    <tr>${th("PROJECT")}${th("พบปัญหา")}${th("ปิดแล้ว")}${th("ค้างอยู่")}${th("% สำเร็จ")}${th("ปิดเฉลี่ย(วัน)")}${th("ACTION")}${th("COST(฿)")}${th("GRADE")}</tr>
+    ${rows.map(r => {
+      const gd = gradeOf(r.rate);
+      return `
+      <tr class="row-item">
+        <td class="py-2 px-2 font-semibold" style="color:var(--cyan)">▸ ${esc(r.name)}</td>
+        <td class="py-2 px-2 vt text-lg text-center">${r.total}</td>
+        <td class="py-2 px-2 vt text-lg text-center" style="color:var(--green)">${r.closed}</td>
+        <td class="py-2 px-2 vt text-lg text-center" style="color:${r.open ? "var(--red)" : "var(--dim)"}">${r.open}</td>
+        <td class="py-2 px-2" style="min-width:120px">
+          <div class="flex items-center gap-2">
+            <div class="flex-1" style="background:#0d0d14;border:2px solid #000;height:14px"><div class="bar" style="width:${r.rate}%;background:${gd.bg};height:10px;border:none;box-shadow:none"></div></div>
+            <span class="vt text-lg" style="color:${gd.bg}">${r.rate}%</span>
+          </div>
+        </td>
+        <td class="py-2 px-2 vt text-lg text-center">${r.avgDays !== null ? r.avgDays.toFixed(1) : "-"}</td>
+        <td class="py-2 px-2 vt text-lg text-center" style="color:var(--amber)">${r.actions}</td>
+        <td class="py-2 px-2 vt text-lg text-right">${r.cost.toLocaleString()}</td>
+        <td class="py-2 px-2 text-center"><span class="chip px-font text-[10px]" style="background:${gd.bg};color:${gd.fg}">${gd.g}</span></td>
+      </tr>`;
+    }).join("")}`;
+}
+
+let statusFilter = "";
+function renderLogList() {
+  const pid = $("logProject").value,
+        q = $("logSearch").value.trim().toLowerCase();
+  const base = problems.filter(p =>
+    (!pid || p.projectId === pid) &&
+    (!q || [p.title, p.detail, p.incharge, p.projectName, p.type, p.model].join(" ").toLowerCase().includes(q))
+  );
+  // อัปเดตตัวนับบนปุ่ม filter
+  const nAll = base.length,
+        nOpen = base.filter(p => p.status !== "closed").length,
+        nClosed = nAll - nOpen;
+  document.querySelectorAll(".stf").forEach(b => {
+    const v = b.dataset.stf;
+    b.querySelector(".stf-n").textContent = "(" + (v === "" ? nAll : v === "open" ? nOpen : nClosed) + ")";
+    const active = v === statusFilter;
+    b.style.background = active ? (v === "open" ? "var(--red)" : v === "closed" ? "var(--green)" : "var(--cyan)") : "var(--panel2)";
+    b.style.color = active ? (v === "open" ? "#fff" : "#000") : (v === "open" ? "var(--red)" : v === "closed" ? "var(--green)" : "var(--ink)");
+  });
+
+  const list = base.filter(p =>
+    (!statusFilter || (statusFilter === "closed" ? p.status === "closed" : p.status !== "closed"))
+  );
+  $("logList").innerHTML = list.length ? list.map(p => `
+    <div class="row-item w-full py-3 px-2 flex flex-wrap justify-between items-center gap-2">
+      <button data-detail="${p.id}" class="text-left flex-1 min-w-[200px]">
+        <span class="font-semibold" style="color:var(--green)">▸ ${esc(p.title)}</span>
+        <span class="text-xs block" style="color:var(--dim)">${esc(p.projectName)} • ${esc(p.type)} • ${thDate(p.date)} • ${esc(p.incharge)} • Action ${(p.actions || []).length} ครั้ง</span>
+      </button>
+      <div class="flex items-center gap-2 flex-wrap">
+        ${statusChip(p.status)}
+        ${p.status !== "closed" ? `<button data-goact="${p.id}" class="pxl-btn px-font text-[8px] px-2 py-1.5" style="background:var(--amber);color:#000" title="กรอก Action ปัญหานี้">⚡ ACTION</button>` : ""}
+        <button data-goconc="${p.id}" class="pxl-btn px-font text-[8px] px-2 py-1.5" style="background:var(--indigo);color:#fff" title="สรุปผลปัญหานี้">✓ สรุป</button>
+      </div>
+    </div>`).join("") : `<p class="py-6 text-center px-font text-[9px]" style="color:var(--dim)">NO DATA FOUND</p>`;
+}
+
+/* ---------- Quick jump: กรอก Action / สรุป จากหน้ารวม ---------- */
+function gotoAction(id) {
+  const p = problems.find(x => x.id === id);
+  if (!p) return;
+  if (p.status === "closed") return toast("ปัญหานี้ปิดแล้ว — เปิดใหม่ได้ที่เมนูสรุปผล (เอาเครื่องหมายปิดออก)", false);
+  showPage("action");
+  $("acProblem").value = id;
+  renderActionHistory();
+  $("acDetail").focus();
+}
+function gotoConclusion(id) {
+  if (!problems.find(x => x.id === id)) return;
+  showPage("conclusion");
+  $("ccProblem").value = id;
+  lastCcId = id;
+  loadConclusion();
+  $("ccRoot").focus();
+}
+function openDetail(id) {
+  sfxClick();
+  const p = problems.find(x => x.id === id);
+  if (!p) return;
+  currentDetail = p;
+  const c = p.conclusion || {};
+  $("detailBody").innerHTML = `
+    <div class="space-y-3 text-sm">
+      <div class="flex flex-wrap gap-2 items-center">${statusChip(p.status)}<span class="chip" style="background:var(--panel2);color:var(--cyan)">${esc(p.type)}</span></div>
+      <p><b style="color:var(--cyan)">โปรเจกต์/เครื่องจักร:</b> ${esc(p.projectName)} &nbsp; <b style="color:var(--cyan)">ชื่อรุ่น:</b> ${esc(p.model || "-")} &nbsp; <b style="color:var(--cyan)">วันที่:</b> ${thDate(p.date)} &nbsp; <b style="color:var(--cyan)">ผู้บันทึก:</b> ${esc(p.incharge)}</p>
+      <div><p class="font-bold" style="color:var(--red)">🔴 ปัญหา: ${esc(p.title)}</p><p class="whitespace-pre-wrap">${esc(p.detail)}</p>
+        <div class="flex flex-wrap gap-2 mt-2">${(p.images || []).map(s => `<img src="${s}" class="h-28" style="border:2px solid var(--border)">`).join("")}</div></div>
+      <div><p class="font-bold" style="color:var(--amber)">🔧 Action (${(p.actions || []).length} ครั้ง)</p>
+        ${(p.actions || []).map((a, i) => `
+          <div class="pl-3 mt-2" style="border-left:4px solid var(--amber)">
+            <p class="font-semibold">#${i + 1} — ${thDate(a.date)} ${a.by ? "โดย " + esc(a.by) : ""}</p>
+            <p>${esc(a.detail)}</p><p style="color:var(--dim)">ผล: ${esc(a.result)}</p>
+            <div class="flex flex-wrap gap-2 mt-1">${(a.images || []).map(s => `<img src="${s}" class="h-20" style="border:2px solid var(--border)">`).join("")}</div>
+          </div>`).join("") || `<p style="color:var(--dim)">ยังไม่มี Action</p>`}</div>
+      <div><p class="font-bold" style="color:var(--indigo)">✅ สรุปผล</p>
+        ${p.conclusion ? `
+          <p><b>Root Cause:</b> ${esc(c.rootCause)}</p>
+          <p><b>แก้ไขเบื้องต้น:</b> ${esc(c.interim || "-")}</p>
+          <p><b>แก้ไขถาวร:</b> ${esc(c.permanent || "-")}</p>
+          <p><b>ค่าใช้จ่าย:</b> ${(c.cost || 0).toLocaleString()} บาท ${c.costDetail ? "(" + esc(c.costDetail) + ")" : ""}</p>`
+        : `<p style="color:var(--dim)">ยังไม่มีสรุปผล</p>`}</div>
+    </div>`;
+  $("btnModalGoAction").style.display = p.status === "closed" ? "none" : "";
+  const m = $("detailModal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+function closeModal() {
+  const m = $("detailModal");
+  m.classList.add("hidden"); m.classList.remove("flex");
+}
+async function deleteCurrentProblem() {
+  if (!currentDetail) return;
+  if (!confirm(`ยืนยันลบปัญหา "${currentDetail.title}" ? ข้อมูล Action และสรุปผลจะหายทั้งหมด`)) return;
+  try {
+    await dbDeleteProblem(currentDetail.id);
+    closeModal();
+    toast("ลบปัญหาแล้ว");
+  } catch (e) { toast("ลบไม่สำเร็จ: " + e.message, false); }
+}
+
+/* ---------- Export CSV ---------- */
+function exportCsv() {
+  sfxClick();
+  if (!problems.length) return toast("ไม่มีข้อมูลให้ Export", false);
+  const head = ["วันที่", "โปรเจกต์", "ชื่อรุ่น", "ประเภท", "หัวข้อปัญหา", "รายละเอียด", "ผู้บันทึก", "จำนวน Action", "Root Cause", "แก้ไขเบื้องต้น", "แก้ไขถาวร", "ค่าใช้จ่าย(บาท)", "สถานะ"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = problems.map(p => [
+    p.date, p.projectName, p.model || "", p.type, p.title, p.detail, p.incharge,
+    (p.actions || []).length,
+    p.conclusion?.rootCause || "", p.conclusion?.interim || "", p.conclusion?.permanent || "",
+    p.conclusion?.cost || 0, p.status === "closed" ? "ปิดแล้ว" : "ยังไม่จบ"
+  ].map(q).join(","));
+  const csv = "﻿" + head.map(q).join(",") + "\n" + rows.join("\n"); // ﻿ = BOM ให้ Excel อ่านไทยถูก
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "problem_log_" + today() + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("EXPORT ✓ ดาวน์โหลด CSV แล้ว");
+}
+
+/* ---------- A4 Print Form: ใบบันทึกข้อมูลการทดลอง (ตามฟอร์ม Lucky Flame) ---------- */
+function downloadForm() {
+  const p = currentDetail;
+  if (!p) return;
+  sfxClick();
+  const c = p.conclusion || {};
+  const acts = p.actions || [];
+  const allImgs = [...(p.images || []), ...acts.flatMap(a => a.images || [])].slice(0, 4);
+
+  const fixLines = [];
+  acts.forEach((a, i) => fixLines.push(`${i + 1}) [${thDate(a.date)}] ${a.detail} → ผล: ${a.result}`));
+  if (c.interim) fixLines.push(`แก้ไขเบื้องต้น: ${c.interim}`);
+  if (c.permanent) fixLines.push(`แก้ไขถาวร: ${c.permanent}`);
+  if (c.cost) fixLines.push(`ค่าใช้จ่าย: ${(c.cost).toLocaleString()} บาท${c.costDetail ? " (" + c.costDetail + ")" : ""}`);
+
+  const dottedBlock = (label, text, minLines) => {
+    const lines = text ? text.split("\n") : [];
+    const n = Math.max(minLines, lines.length);
+    let rows = "";
+    for (let i = 0; i < n; i++) rows += `<div class="lf-line">${i < lines.length ? esc(lines[i]) : "&nbsp;"}</div>`;
+    return `<div class="lf-sec"><span class="lf-label">${label} :</span><div class="lf-fill">${rows}</div></div>`;
+  };
+
+  $("printArea").innerHTML = `
+    <div class="lf-outer">
+      <div class="lf-header">
+        <div class="lf-logo">
+          <div style="font-weight:700;font-size:12px">🔥</div>
+          <div>บริษัท ลัคกี้เฟลม จำกัด</div>
+          <div>LUCKY FLAME CO.,LTD</div>
+        </div>
+        <div class="lf-title">ใบบันทึกข้อมูลการทดลอง</div>
+      </div>
+
+      <div class="lf-body">
+        <div style="display:flex;gap:8mm">
+          <div style="flex:1" class="lf-sec"><span class="lf-label">ชื่อรุ่น :</span><div class="lf-fill"><div class="lf-line">${esc(p.model || "")}</div></div></div>
+          <div style="flex:1" class="lf-sec"><span class="lf-label">เครื่องจักร :</span><div class="lf-fill"><div class="lf-line">${esc(p.projectName)}</div></div></div>
+        </div>
+
+        <div class="lf-photobox">
+          ${allImgs.length
+            ? allImgs.map(s => `<img src="${s}" class="${allImgs.length === 1 ? "single" : ""}">`).join("")
+            : `<span style="color:#bbb">— รูปภาพประกอบ —</span>`}
+        </div>
+
+        <div class="lf-sec" style="width:60%"><span class="lf-label">วันที่ :</span><div class="lf-fill"><div class="lf-line">${thDate(p.date)}</div></div></div>
+
+        ${dottedBlock("ปัญหาที่พบ", (p.title ? p.title + "\n" : "") + (p.detail || ""), 4)}
+        ${dottedBlock("สาเหตุของปัญหา", c.rootCause || "", 4)}
+        ${dottedBlock("การแก้ไขปัญหา", fixLines.join("\n"), 4)}
+      </div>
+
+      <div class="lf-sign">
+        <div class="c1">
+          <div style="text-align:center;font-weight:700;border-bottom:1.5px solid #000;margin:-1.5mm -3mm 1.5mm -3mm;padding:1.5mm">หัวหน้าหน่วย</div>
+          <div>ข้อเสนอแนะ : <span style="display:inline-block;width:70%;border-bottom:1px dotted #000">&nbsp;</span></div>
+          <div style="margin-top:2mm"><span style="display:inline-block;width:100%;border-bottom:1px dotted #000">&nbsp;</span></div>
+          <div class="lf-signline" style="text-align:center">ลงชื่อ : ......................................... วันที่ ......../......../........</div>
+        </div>
+        <div class="c2">
+          <div class="row1">
+            <div class="half">
+              <div style="font-weight:700">ผู้จัดการส่วนผลิต</div>
+              <div class="lf-signline">ลงชื่อ : .................................</div>
+              <div>วันที่ ......../......../........</div>
+            </div>
+            <div class="half">
+              <div style="font-weight:700">ผู้จัดการส่วนวิศวกรรม</div>
+              <div class="lf-signline">ลงชื่อ : .................................</div>
+              <div>วันที่ ......../......../........</div>
+            </div>
+          </div>
+          <div class="rec">
+            <span style="font-weight:700">ผู้บันทึกข้อมูล</span> &nbsp;&nbsp;
+            ลงชื่อ : ..........${p.incharge ? " " + esc(p.incharge) + " " : "......................."}.......... วันที่ ${thDate(p.date) || "......../......../........"}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(() => window.print(), 350); // รอรูป base64 render ก่อนพิมพ์
+}
+
+/* ---------- Bind events ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+  $("btnAddProject").addEventListener("click", addProject);
+  $("btnSaveProblem").addEventListener("click", saveProblem);
+  $("btnSaveAction").addEventListener("click", saveAction);
+  $("btnSaveConclusion").addEventListener("click", saveConclusion);
+  $("btnDownloadForm").addEventListener("click", downloadForm);
+  $("btnDeleteProblem").addEventListener("click", deleteCurrentProblem);
+  $("btnExportCsv").addEventListener("click", exportCsv);
+  $("btnCloseModal").addEventListener("click", () => { sfxClick(); closeModal(); });
+  $("btnCloseModalX").addEventListener("click", () => { sfxClick(); closeModal(); });
+  $("detailModal").addEventListener("click", e => { if (e.target === $("detailModal")) closeModal(); });
+  $("btnSound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("btnSound").textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn) sfxOk();
+  });
+  $("acProblem").addEventListener("change", () => { sfxClick(); renderActionHistory(); });
+  $("ccProblem").addEventListener("change", () => { sfxClick(); lastCcId = $("ccProblem").value; loadConclusion(); });
+  $("logProject").addEventListener("change", renderLogList);
+  $("logSearch").addEventListener("input", renderLogList);
+  document.querySelectorAll(".stf").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    statusFilter = b.dataset.stf;
+    renderLogList();
+  }));
+  $("logList").addEventListener("click", e => {
+    const act = e.target.closest("[data-goact]");
+    if (act) { sfxClick(); return gotoAction(act.dataset.goact); }
+    const conc = e.target.closest("[data-goconc]");
+    if (conc) { sfxClick(); return gotoConclusion(conc.dataset.goconc); }
+    const btn = e.target.closest("[data-detail]");
+    if (btn) openDetail(btn.dataset.detail);
+  });
+  $("btnModalGoAction").addEventListener("click", () => { if (currentDetail) { closeModal(); gotoAction(currentDetail.id); } });
+  $("btnModalGoConc").addEventListener("click", () => { if (currentDetail) { closeModal(); gotoConclusion(currentDetail.id); } });
+  $("projList").addEventListener("click", e => {
+    const del = e.target.closest("[data-delproj]");
+    if (del) return deleteProject(del.dataset.delproj);
+    const view = e.target.closest("[data-viewproj]");
+    if (view) openProjectView(view.dataset.viewproj);
+  });
+  $("btnCloseProjModal").addEventListener("click", () => { sfxClick(); closeProjectModal(); });
+  $("btnCloseProjModalX").addEventListener("click", () => { sfxClick(); closeProjectModal(); });
+  $("projectModal").addEventListener("click", e => { if (e.target === $("projectModal")) closeProjectModal(); });
+  $("projModalBody").addEventListener("click", e => {
+    const btn = e.target.closest("[data-detail]");
+    if (btn) { closeProjectModal(); openDetail(btn.dataset.detail); }
+  });
+  bindPreview("rpImages", "rpPreview");
+  bindPreview("acImages", "acPreview");
+
+  $("rpDate").value = today();
+  $("acDate").value = today();
+  showPage("report");
+
+  demoLoad();          // โหลดข้อมูล Demo จาก localStorage ก่อน
+  refreshAll();        // UI ใช้งานได้ทันที
+  initFirebase();      // ค่อยต่อ Firebase (ถ้าใส่ config แล้ว)
+});
+</script>
+</body>
+</html>
